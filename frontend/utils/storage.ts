@@ -51,7 +51,7 @@ export const storageService = {
 
   clearAuthData: async () => {
     try {
-      await AsyncStorage.multiRemove(['userData', 'authToken']);
+      await AsyncStorage.removeItem('userData');
       await SecureStore.deleteItemAsync('authToken');
     } catch (error) {
       console.error('Error clearing auth data:', error);

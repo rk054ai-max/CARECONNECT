@@ -1,7 +1,6 @@
 import axios, { InternalAxiosRequestConfig } from 'axios';
 import { storageService } from './storage';
-
-const API_URL = 'http://localhost:5000/api';
+import { API_URL } from '../config/environment';
 
 const api = axios.create({
   baseURL: API_URL,

@@ -4,6 +4,7 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 const http = require('http');
 const socketIO = require('socket.io');
+const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
 const server = http.createServer(app);
@@ -21,11 +22,23 @@ app.use(express.json());
 // Database Connection
 const connectDB = async () => {
   try {
-    await mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/smart-healthcare');
-    console.log('MongoDB connected');
+    const mongoUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/smart-healthcare';
+    const displayUri = mongoUri.replace(/:[^:/@]+@/, ':****@');
+    console.log('🔌 Connecting to MongoDB:', displayUri);
+    
+    await mongoose.connect(mongoUri, {
+      retryWrites: true,
+      w: 'majority',
+      serverSelectionTimeoutMS: 5000,
+      connectTimeoutMS: 10000,
+    });
+    
+    console.log('✅ MongoDB connected successfully');
+    console.log('📊 Database:', mongoose.connection.db.name);
   } catch (error) {
-    console.log('MongoDB connection error:', error);
-    process.exit(1);
+    console.error('❌ MongoDB connection error:', error.message);
+    console.error('⚠️  Retrying in 5 seconds...');
+    setTimeout(() => connectDB(), 5000);
   }
 };
 
@@ -36,6 +49,19 @@ app.use('/api/profile', require('./routes/profile'));
 app.use('/api/appointments', require('./routes/appointments'));
 app.use('/api/emergency', require('./routes/emergency'));
 app.use('/api/location', require('./routes/location'));
+
+// Health check endpoint
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', timestamp: new Date() });
+});
+
+// 404 handler
+app.use((req, res) => {
+  res.status(404).json({ error: 'Route not found' });
+});
+
+// Error handling middleware
+app.use(errorHandler);
 
 // Socket.io events for real-time location and alerts
 io.on('connection', (socket) => {
@@ -80,7 +106,7 @@ connectDB();
 
 const PORT = process.env.PORT || 5000;
 server.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+  console.log(`🚀 Server running on http://localhost:${PORT}`);
 });
 
-module.exports = { app, io };
+module.exports = { app, io, server };

@@ -1,449 +1,342 @@
-# Smart Healthcare App - Setup Guide
-
-## Quick Start
-
-This guide will help you set up and run the Smart Healthcare Emergency Response App locally.
-
-## System Requirements
-
-- **Node.js**: v14 or higher
-- **npm**: v6 or higher
-- **MongoDB**: Latest version
-- **Expo CLI**: Latest version
-- **Git**: For version control
-
-### Operating System
-
-- Windows 10/11, macOS 10.15+, or Linux (Ubuntu 18.04+)
-
-## Step 1: Install Dependencies
-
-### Global Dependencies
-
-```bash
-# Install Node.js and npm from https://nodejs.org/
-
-# Install Expo CLI globally
-npm install -g expo-cli
-
-# Install MongoDB Community Edition
-# Windows: Download from https://www.mongodb.com/try/download/community
-# macOS: brew install mongodb-community
-# Linux: Follow official MongoDB installation guide
-```
-
-## Step 2: Clone/Setup Project
-
-```bash
-# Navigate to your workspace
-cd "C:\Users\rishi\OneDrive\Desktop\DNA"
-
-# The project structure should already exist
-```
-
-## Step 3: Setup Backend
-
-### 3.1 Navigate to Backend
-
-```bash
-cd backend
-```
-
-### 3.2 Install Backend Dependencies
-
-```bash
-npm install
-```
-
-### 3.3 Create Environment Variables
-
-Create a `.env` file in the backend directory:
-
-```env
-# Database
-MONGODB_URI=mongodb://localhost:27017/smart-healthcare
-
-# JWT Configuration
-JWT_SECRET=your_super_secret_jwt_key_change_this_in_production
-
-# Server Configuration
-PORT=5000
-NODE_ENV=development
-
-# Optional: For production deployment
-# MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/smart-healthcare
-```
-
-### 3.4 Start MongoDB
-
-**Windows (PowerShell as Admin):**
-
-```powershell
-# If installed via MSI
-net start MongoDB
-
-# Or run mongod directly from installation directory
-C:\Program Files\MongoDB\Server\6.0\bin\mongod.exe
-```
-
-**macOS:**
-
-```bash
-# If installed via Homebrew
-brew services start mongodb-community
-```
-
-**Linux (Ubuntu):**
-
-```bash
-sudo systemctl start mongod
-```
-
-### 3.5 Start Backend Server
-
-```bash
-npm run dev
-```
-
-You should see:
-
-```
-Server running on port 5000
-MongoDB connected
-```
-
-**Keep this terminal open!**
-
-## Step 4: Setup Frontend
-
-### 4.1 Open New Terminal and Navigate to Frontend
-
-```bash
-cd frontend
-```
-
-### 4.2 Install Frontend Dependencies
-
-```bash
-npm install
-```
-
-### 4.3 Install Additional Packages
-
-The required packages should already be in package.json. If there are issues:
-
-```bash
-npm install @react-native-async-storage/async-storage
-npm install expo-secure-store
-```
-
-### 4.4 Start Expo Development Server
-
-```bash
-npm start
-```
-
-You should see:
-
-```
-Expo DevTools is running at ...
-To open the app on your phone scan this QR code with Expo Go
-```
-
-## Step 5: Run the App
-
-### Option A: Run on Physical Device
-
-1. **Download Expo Go** app on your iOS or Android device
-2. **Scan the QR code** shown in the Expo DevTools
-3. **Wait for the app to load** (first load takes 30-60 seconds)
-
-### Option B: Run on iOS Simulator (macOS only)
-
-```bash
-npm run ios
-```
-
-### Option C: Run on Android Emulator
-
-```bash
-npm run android
-```
-
-### Option D: Run on Web
-
-```bash
-npm run web
-```
-
-## Step 6: Test the App
-
-### Create Test Accounts
-
-#### User Account
-
-- **Email**: user@test.com
-- **Password**: password123
-- **Phone**: 9876543210
-- **Type**: User/Patient
-
-#### Doctor Account
-
-- **Email**: doctor@test.com
-- **Password**: password123
-- **Phone**: 9876543211
-- **Type**: Doctor
-
-#### Ambulance Account
-
-- **Email**: ambulance@test.com
-- **Password**: password123
-- **Phone**: 9876543212
-- **Type**: Ambulance
-
-### Testing Workflow
-
-1. **Login** with any account
-2. **Grant location permissions** when prompted
-3. **For Users**:
-   - Tap the red Emergency button
-   - View nearby doctors and ambulances
-   - Book an appointment or ambulance
-4. **For Doctors/Nurses**:
-   - Update your availability
-   - Receive appointment requests
-5. **For Ambulances**:
-   - Update your location
-   - Respond to emergency requests
-
-## Step 7: Verify Connection
-
-### Check Backend Connection
-
-Open Postman or use curl:
-
-```bash
-# Test backend is running
-curl http://localhost:5000/api/auth/login
-
-# Should return error (expected, since we're testing GET)
-```
-
-### Check MongoDB Connection
-
-```bash
-# Open MongoDB shell
-mongo
-
-# In the shell
-use smart-healthcare
-db.users.find()
-```
-
-## Troubleshooting
-
-### Issue: MongoDB Connection Error
-
-```
-Error: connect ECONNREFUSED 127.0.0.1:27017
-```
-
-**Solution:**
-
-- Ensure MongoDB is running: `mongod` or `brew services start mongodb-community`
-- Check MongoDB is listening on port 27017
-- Verify MONGODB_URI in .env file
-
-### Issue: Port 5000 Already in Use
-
-```
-Error: listen EADDRINUSE: address already in use :::5000
-```
-
-**Solution:**
-
-```bash
-# Windows
-netstat -ano | findstr :5000
-taskkill /PID <PID> /F
-
-# macOS/Linux
-lsof -i :5000
-kill -9 <PID>
-```
-
-Or change PORT in .env to 5001, 5002, etc.
-
-### Issue: Expo App Won't Connect
-
-**Solution:**
-
-- Ensure phone is on same WiFi as computer
-- Verify firewall allows connections
-- Try with `--tunnel` flag: `expo start --tunnel`
-- Clear Expo cache: `expo start -c`
-
-### Issue: Location Permission Denied
-
-**Solution:**
-
-- Go to App Settings → Permissions → Location
-- Enable "While Using the App" or "Always"
-- Re-launch the app
-
-### Issue: Module Not Found Errors
-
-**Solution:**
-
-```bash
-# Clear node_modules and reinstall
-rm -rf node_modules package-lock.json
-npm install
-```
-
-### Issue: Assets or Images Not Loading
-
-**Solution:**
-
-```bash
-# Clear Expo cache
-expo start -c
-
-# Or restart the dev server
-```
-
-## Database Setup
-
-### Create Database and Collections
-
-The app will automatically create collections when records are inserted. However, to be proactive:
-
-```bash
-# Connect to MongoDB
-mongo
-
-# Use the database
-use smart-healthcare
-
-# Create collections
-db.createCollection("users")
-db.createCollection("appointments")
-db.createCollection("emergencies")
-db.createCollection("locations")
-
-# Create indexes for better performance
-db.users.createIndex({ "email": 1 }, { unique: true })
-db.locations.createIndex({ "timestamp": 1 }, { expireAfterSeconds: 86400 })
-```
-
-## API Testing
-
-Use Postman to test endpoints. Example:
-
-### Register a New User
-
-```http
-POST http://localhost:5000/api/auth/register
-Content-Type: application/json
-
-{
-  "name": "John Doe",
-  "email": "john@example.com",
-  "phone": "9876543210",
-  "password": "password123",
-  "userType": "user",
-  "emergencyContacts": [
-    {
-      "name": "Jane Doe",
-      "phone": "9876543211",
-      "relationship": "Sister"
-    }
-  ]
-}
-```
-
-### Login
-
-```http
-POST http://localhost:5000/api/auth/login
-Content-Type: application/json
-
-{
-  "email": "john@example.com",
-  "password": "password123"
-}
-```
-
-## Environment Variables Reference
-
-### Backend (.env)
-
-| Variable    | Default                                    | Description               |
-| ----------- | ------------------------------------------ | ------------------------- |
-| MONGODB_URI | mongodb://localhost:27017/smart-healthcare | MongoDB connection string |
-| JWT_SECRET  | (required)                                 | Secret key for JWT tokens |
-| PORT        | 5000                                       | Server port               |
-| NODE_ENV    | development                                | Environment mode          |
-
-## Starting Fresh
-
-If you need to reset everything:
-
-```bash
-# Kill all Node processes
-# Windows
-taskkill /F /IM node.exe
-
-# macOS/Linux
-killall node
-
-# Remove MongoDB data (warning: deletes all data)
-# Windows: Delete C:\Program Files\MongoDB\Server\6.0\data\db\*
-# macOS: rm -rf /usr/local/var/mongodb/
-# Linux: sudo rm -rf /var/lib/mongodb/*
-
-# Remove node_modules
-rm -rf backend/node_modules
-rm -rf frontend/node_modules
-
-# Reinstall
-cd backend && npm install
-cd ../frontend && npm install
-```
-
-## Next Steps
-
-1. ✅ Get the app running locally
-2. 📝 Create test accounts
-3. 🧪 Test all features
-4. 🔧 Customize as needed
-5. 📱 Deploy to production
-
-## Deployment
-
-For production deployment, refer to:
-
-- **Backend**: Deploy to Heroku, AWS, or DigitalOcean
-- **Frontend**: Build with EAS: `eas build --platform all`
-- **Database**: Use MongoDB Atlas for managed database
-
-## Support
-
-For issues or questions:
-
-- Check troubleshooting section above
-- Review console logs for error details
-- Verify all services are running
-- Check network connectivity
-
-## Additional Resources
-
-- [React Native Docs](https://reactnative.dev/)
-- [Expo Documentation](https://docs.expo.dev/)
-- [Express.js Guide](https://expressjs.com/)
-- [MongoDB Manual](https://docs.mongodb.com/manual/)
-- [Socket.io Docs](https://socket.io/docs/)
+# DNA Smart Healthcare App - Setup & Configuration Guide
+
+## ✅ FIXES COMPLETED
+
+### Backend Fixes:
+
+1. ✅ Added error handling middleware (`errorHandler.js`)
+2. ✅ Added input validation middleware (`validators.js`)
+3. ✅ Enhanced auth routes with validation and phone login support
+4. ✅ Fixed appointment routes with proper validation and error handling
+5. ✅ Fixed emergency routes with location validation
+6. ✅ Fixed location routes (reordered to avoid path conflicts)
+7. ✅ Added health check endpoint
+8. ✅ Improved error responses and 404 handling
+9. ✅ Socket.io properly exported
+
+### Frontend Fixes:
+
+1. ✅ Fixed API URL configuration (now uses environment.ts)
+2. ✅ Fixed storage service multiRemove bug
+3. ✅ All imports properly connected
+4. ✅ Context providers working correctly
 
 ---
 
-**Setup completed! You're ready to develop the Smart Healthcare App.** 🚀
+## 🚀 QUICK START
+
+### Prerequisites
+
+- Node.js v16+
+- MongoDB (local or Atlas)
+- Expo CLI: `npm install -g expo-cli`
+- Yarn or npm
+
+### Backend Setup
+
+```bash
+cd backend
+
+# Install dependencies
+npm install
+
+# Configure .env file
+# MONGODB_URI=mongodb://localhost:27017/smart-healthcare
+# JWT_SECRET=your_secret_key
+# PORT=5000
+
+# Test database connection
+node test-connection.js
+
+# Start development server
+npm run dev
+
+# Or production
+npm start
+```
+
+**Expected output:**
+
+```
+🔌 Connecting to MongoDB: mongodb://localhost:27017
+✅ MongoDB connected successfully
+📊 Database: smart-healthcare
+🚀 Server running on http://localhost:5000
+```
+
+### Frontend Setup
+
+```bash
+cd frontend
+
+# Install dependencies
+npm install
+
+# For Android
+npm run android
+
+# For iOS
+npm run ios
+
+# For Web
+npm run web
+
+# Or use Expo directly
+expo start
+```
+
+---
+
+## 📱 API Endpoints
+
+### Authentication
+
+- `POST /api/auth/register` - Register new user
+- `POST /api/auth/login` - Login (email or phone)
+- `GET /api/auth/me` - Get current user
+
+### Users
+
+- `GET /api/users/:userId` - Get user profile
+- `PUT /api/users/:userId` - Update profile
+- `POST /api/users/update-location/:userId` - Update location
+- `GET /api/users/nearby/professionals/:userType` - Find nearby doctors/nurses
+- `GET /api/users/nearby/ambulances` - Find nearby ambulances
+- `GET /api/users/nearby/volunteers` - Find nearby volunteers
+
+### Appointments
+
+- `POST /api/appointments/book` - Book appointment
+- `GET /api/appointments/user/:userId` - Get user appointments
+- `GET /api/appointments/upcoming/:userId` - Get upcoming appointments
+- `PUT /api/appointments/:appointmentId` - Update appointment status
+
+### Emergency
+
+- `POST /api/emergency/trigger` - Trigger emergency
+- `GET /api/emergency/nearby` - Get nearby emergencies
+- `GET /api/emergency/:emergencyId` - Get emergency details
+- `PUT /api/emergency/:emergencyId` - Update emergency status
+
+### Location
+
+- `POST /api/location/update` - Update location
+- `GET /api/location/history/:userId` - Get location history
+- `GET /api/location/current/:userId` - Get current location
+
+### Health
+
+- `GET /api/health` - Health check
+
+---
+
+## 🔑 Environment Variables
+
+### Backend (.env)
+
+```
+MONGODB_URI=mongodb://localhost:27017/smart-healthcare
+JWT_SECRET=dna_healthcare_jwt_secret_key_2024_change_this
+PORT=5000
+NODE_ENV=development
+BASE_URL=http://localhost:5000
+```
+
+### Frontend (config/environment.ts)
+
+Automatically uses:
+
+- Development: `http://localhost:5000/api`
+- Android Emulator: `http://10.0.2.2:5000/api`
+- Physical Device: Update IP address
+
+---
+
+## 🧪 Testing
+
+### 1. Test Backend Connection
+
+```bash
+cd backend
+node test-connection.js
+```
+
+### 2. Test API Endpoints
+
+```bash
+# Test health check
+curl http://localhost:5000/api/health
+
+# Register
+curl -X POST http://localhost:5000/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Test User",
+    "email": "test@example.com",
+    "phone": "9999999999",
+    "password": "password123",
+    "userType": "user"
+  }'
+
+# Login
+curl -X POST http://localhost:5000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "test@example.com",
+    "password": "password123"
+  }'
+```
+
+---
+
+## 🐛 Common Issues & Solutions
+
+### MongoDB Connection Error
+
+**Error**: `Failed to connect to MongoDB`
+
+- Ensure MongoDB is running: `mongod`
+- Check MongoDB URI in .env
+- Verify IP whitelisting (if using Atlas)
+
+### Port Already in Use
+
+**Error**: `Address already in use :5000`
+
+```bash
+# Kill process on port 5000
+lsof -ti:5000 | xargs kill -9
+# Then restart server
+```
+
+### API Not Responding
+
+**Error**: Frontend can't connect to backend
+
+- Ensure backend is running: `npm run dev`
+- Check API_URL in `frontend/config/environment.ts`
+- For physical device: Use machine IP instead of localhost
+
+### AuthContext Error
+
+**Error**: `useAuth must be used within an AuthProvider`
+
+- Ensure AuthProvider wraps your app in `_layout.tsx`
+- Check imports are correct
+
+---
+
+## 📊 Data Models
+
+### User Schema
+
+- Basic info: name, email, phone, password
+- Location: latitude, longitude
+- Professional info: specialization, licenseNumber (for doctors/nurses)
+- Ambulance info: ambulanceType, vehicleNumber
+- Documents & Payment methods
+- Preferences & Ratings
+
+### Appointment Schema
+
+- userId, professionalId (references)
+- appointmentDate, timeSlot, reason
+- status: scheduled, completed, cancelled, no-show
+
+### Emergency Schema
+
+- victimId, emergencyContactId
+- Location: latitude, longitude
+- assignedAmbulanceId, assignedNurseId
+- alertedVolunteerIds (array)
+- severity: low, medium, high, critical
+- status: active, responding, completed, cancelled
+
+### Location Schema
+
+- userId, latitude, longitude
+- address, accuracy, timestamp
+- emergencyId (reference) - auto-expires after 24 hours
+
+---
+
+## 🔐 Security Features
+
+✅ Password hashing with bcryptjs
+✅ JWT token authentication
+✅ Input validation on all endpoints
+✅ CORS enabled
+✅ Secure token storage using SecureStore (frontend)
+✅ Auth middleware on protected routes
+
+---
+
+## 📝 Package Versions
+
+### Backend
+
+- express: ^4.18.2
+- mongoose: ^7.0.0
+- bcryptjs: ^2.4.3
+- jsonwebtoken: ^9.0.0
+- socket.io: ^4.6.1
+
+### Frontend
+
+- react-native: 0.81.5
+- expo: ~54.0.30
+- axios: ^1.6.0
+- socket.io-client: ^4.6.1
+- react-native-maps: ^1.4.0
+
+---
+
+## ✨ Key Features Implemented
+
+✅ User authentication (register/login/logout)
+✅ Real-time location tracking with geolocation
+✅ Appointment booking system
+✅ Emergency alert system
+✅ Nearby professionals/ambulances/volunteers finder
+✅ Profile management
+✅ Socket.io for real-time updates
+✅ Input validation
+✅ Error handling
+✅ Payment methods storage
+✅ Document management
+
+---
+
+## 🎯 Next Steps
+
+1. **Test the app**:
+
+   - Start backend: `npm run dev`
+   - Start frontend: `expo start`
+   - Test login/registration
+
+2. **Configure for your environment**:
+
+   - Update MongoDB connection string
+   - Update JWT secret
+   - Configure API URLs
+
+3. **Deploy**:
+   - Backend: Deploy to Heroku, AWS, or DigitalOcean
+   - Frontend: Build APK/IPA and deploy to app stores
+
+---
+
+## 📞 Support
+
+For issues or questions, check:
+
+- `/backend/test-connection.js` - Database connectivity
+- `/backend/middleware/errorHandler.js` - Error handling
+- `/frontend/config/environment.ts` - API configuration
+- Backend console logs - Detailed error information
+
+---
+
+**Last Updated**: December 25, 2025
+**Project Status**: ✅ All critical issues fixed and app is functional

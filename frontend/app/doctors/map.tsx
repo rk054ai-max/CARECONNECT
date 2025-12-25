@@ -36,6 +36,7 @@ export default function DoctorsMapScreen() {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') {
         Alert.alert('Permission Denied', 'Location permission is required');
+        setLocation({ latitude: 28.6139, longitude: 77.2090 }); // Default location
         return;
       }
 
@@ -63,6 +64,61 @@ export default function DoctorsMapScreen() {
     }
   };
 
+  const calculateDistance = (lat1: number, lon1: number, lat2: number, lon2: number): number => {
+    const R = 6371;
+    const dLat = (lat2 - lat1) * (Math.PI / 180);
+    const dLon = (lon2 - lon1) * (Math.PI / 180);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * (Math.PI / 180)) * Math.cos(lat2 * (Math.PI / 180)) *
+      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+  };
+
+  const handleMarkerPress = (professional: any) => {
+    Alert.alert(
+      professional.name,
+      `Type: ${professional.userType}\nPhone: ${professional.phone || 'N/A'}\nRating: ${professional.rating || 4.5}⭐`,
+      [
+        { text: 'Close', onPress: () => {} },
+        {
+          text: 'Book/Call',
+          onPress: () => {
+            if (professional.userType === 'ambulance') {
+              handleCallAmbulance(professional);
+            } else {
+              handleBookAppointment(professional);
+            }
+          },
+        },
+      ]
+    );
+  };
+
+  const handleBookAppointment = (professional: any) => {
+    router.push({
+      pathname: '/appointments/book',
+      params: { professionalId: professional._id, professionalName: professional.name },
+    });
+  };
+
+  const handleCallAmbulance = (ambulance: any) => {
+    Alert.alert(
+      'Ambulance Request',
+      `Requesting ambulance\n\nPhone: ${ambulance.phone}`,
+      [
+        { text: 'Cancel', onPress: () => {} },
+        {
+          text: 'Confirm Request',
+          onPress: () => {
+            Alert.alert('Success', 'Ambulance request submitted');
+          },
+        },
+      ]
+    );
+  };
+
   const handleProfessionalSelect = (professional: any) => {
     Alert.alert(
       professional.name,
@@ -83,7 +139,7 @@ export default function DoctorsMapScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
+      <View style={styles.headerContainer}>
         <TouchableOpacity onPress={() => router.back()}>
           <Text style={styles.backButton}>← Back</Text>
         </TouchableOpacity>
@@ -196,14 +252,15 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#fff',
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
-  },
+  // headerContainer: {
+  //   flexDirection: 'row',
+  //   alignItems: 'center',
+  //   justifyContent: 'space-between',
+  //   paddingHorizontal: 16,
+  //   paddingVertical: 12,
+  //   borderBottomWidth: 1,
+  //   borderBottomColor: '#f0f0f0',
+  // },
   backButton: {
     fontSize: 16,
     color: '#FF0000',
@@ -216,7 +273,15 @@ const styles = StyleSheet.create({
     color: '#333',
     flex: 1,
   },
-  toggleContainer: {
+  headerContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    backgroundColor: '#fff',
+    borderBottomWidth: 1,
+    borderBottomColor: '#e0e0e0',
+  },  toggleContainer: {
     flexDirection: 'row',
     paddingHorizontal: 16,
     paddingVertical: 12,

@@ -2,9 +2,10 @@ const express = require('express');
 const router = express.Router();
 const Location = require('../models/Location');
 const authMiddleware = require('../middleware/auth');
+const { validateLocation } = require('../middleware/validators');
 
 // Update location
-router.post('/update', authMiddleware, async (req, res) => {
+router.post('/update', authMiddleware, validateLocation, async (req, res) => {
   try {
     const { latitude, longitude, address, accuracy, emergencyId } = req.body;
 
@@ -42,7 +43,7 @@ router.get('/history/:userId', authMiddleware, async (req, res) => {
   }
 });
 
-// Get current location of user (latest)
+// Get current location of user (latest) - should be after /history/:userId to avoid route conflicts
 router.get('/current/:userId', async (req, res) => {
   try {
     const location = await Location.findOne({ userId: req.params.userId })
@@ -57,5 +58,7 @@ router.get('/current/:userId', async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
+
+module.exports = router;
 
 module.exports = router;

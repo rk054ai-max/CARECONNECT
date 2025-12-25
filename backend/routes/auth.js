@@ -3,9 +3,10 @@ const router = express.Router();
 const User = require('../models/User');
 const jwt = require('jsonwebtoken');
 const authMiddleware = require('../middleware/auth');
+const { validateRegister, validateLogin } = require('../middleware/validators');
 
 // Register
-router.post('/register', async (req, res) => {
+router.post('/register', validateRegister, async (req, res) => {
   try {
     const { name, email, phone, password, userType, emergencyContacts, licenseNumber, specialization, yearsOfExperience, ambulanceType, vehicleNumber, operatorPhone } = req.body;
 
@@ -54,11 +55,11 @@ router.post('/register', async (req, res) => {
 });
 
 // Login
-router.post('/login', async (req, res) => {
+router.post('/login', validateLogin, async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ $or: [{ email }, { phone: email }] });
     if (!user) {
       return res.status(400).json({ error: 'User not found' });
     }
@@ -93,10 +94,15 @@ router.post('/login', async (req, res) => {
 router.get('/me', authMiddleware, async (req, res) => {
   try {
     const user = await User.findById(req.userId).select('-password');
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
     res.json(user);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 });
+
+module.exports = router;
 
 module.exports = router;

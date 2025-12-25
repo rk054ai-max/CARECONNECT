@@ -4,13 +4,18 @@ const Emergency = require('../models/Emergency');
 const Location = require('../models/Location');
 const User = require('../models/User');
 const authMiddleware = require('../middleware/auth');
+const { validateLocation } = require('../middleware/validators');
 
 // Trigger emergency
-router.post('/trigger', authMiddleware, async (req, res) => {
+router.post('/trigger', authMiddleware, validateLocation, async (req, res) => {
   try {
     const { latitude, longitude, description, emergencyContactId, severity = 'high' } = req.body;
     
     const victim = await User.findById(req.userId);
+    if (!victim) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
     const emergencyContact = emergencyContactId ? await User.findById(emergencyContactId) : null;
 
     // Create emergency record
@@ -18,7 +23,7 @@ router.post('/trigger', authMiddleware, async (req, res) => {
       victimId: req.userId,
       victimName: victim.name,
       emergencyContactId,
-      emergencyContactPhone: emergencyContact?.phone || victim.emergencyContacts[0]?.phone,
+      emergencyContactPhone: emergencyContact?.phone || victim.emergencyContacts?.[0]?.phone,
       latitude,
       longitude,
       description,
@@ -69,7 +74,15 @@ router.post('/trigger', authMiddleware, async (req, res) => {
 router.get('/nearby', authMiddleware, async (req, res) => {
   try {
     const { latitude, longitude, radius = 5 } = req.query;
+    
+    if (!latitude || !longitude) {
+      return res.status(400).json({ error: 'Latitude and longitude required' });
+    }
+
     const user = await User.findById(req.userId);
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
 
     const emergencies = await Emergency.find({
       status: { $in: ['active', 'responding'] }
